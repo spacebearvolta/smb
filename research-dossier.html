@@ -1,0 +1,806 @@
+<style>
+  :root {
+    --bg: #ece4d3;
+    --bg-2: #e4dbc6;
+    --surface: #f6f1e6;
+    --surface-2: #efe8d8;
+    --ink: #221f18;
+    --ink-soft: #5b5544;
+    --ink-faint: #837b66;
+    --rule: #cdc3aa;
+    --rule-soft: #dbd2bd;
+    --accent: #17557f;
+    --accent-2: #0e3f61;
+    --gold: #9a7420;
+
+    --ev-strong: #2f7d55;
+    --ev-plausible: #3f6f97;
+    --ev-weak: #9a7a26;
+    --ev-spec: #b8663a;
+    --ev-modern: #9c4444;
+
+    --font-display: "Palatino Linotype", "Iowan Old Style", "Sorts Mill Goudy", "Book Antiqua", Georgia, serif;
+    --font-body: Georgia, "Times New Roman", Times, serif;
+    --font-mono: "SF Mono", ui-monospace, "Cascadia Code", "Roboto Mono", Menlo, Consolas, monospace;
+
+    --maxw: 74ch;
+    --shadow: 0 1px 2px rgba(40,34,20,.06), 0 8px 28px rgba(40,34,20,.07);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #14161c;
+      --bg-2: #10121a;
+      --surface: #1c1f28;
+      --surface-2: #22262f;
+      --ink: #e9e3d4;
+      --ink-soft: #b0aa98;
+      --ink-faint: #837e6f;
+      --rule: #333844;
+      --rule-soft: #2a2e38;
+      --accent: #74b6d9;
+      --accent-2: #9fcfe8;
+      --gold: #cfa451;
+      --shadow: 0 1px 2px rgba(0,0,0,.3), 0 10px 30px rgba(0,0,0,.35);
+
+      --ev-strong: #5aae7f;
+      --ev-plausible: #74a3cd;
+      --ev-weak: #cba748;
+      --ev-spec: #dd8f5f;
+      --ev-modern: #d97a7a;
+    }
+  }
+
+  :root[data-theme="light"] {
+    --bg: #ece4d3; --bg-2: #e4dbc6; --surface: #f6f1e6; --surface-2: #efe8d8;
+    --ink: #221f18; --ink-soft: #5b5544; --ink-faint: #837b66;
+    --rule: #cdc3aa; --rule-soft: #dbd2bd;
+    --accent: #17557f; --accent-2: #0e3f61; --gold: #9a7420;
+    --shadow: 0 1px 2px rgba(40,34,20,.06), 0 8px 28px rgba(40,34,20,.07);
+    --ev-strong: #2f7d55; --ev-plausible: #3f6f97; --ev-weak: #9a7a26; --ev-spec: #b8663a; --ev-modern: #9c4444;
+  }
+  :root[data-theme="dark"] {
+    --bg: #14161c; --bg-2: #10121a; --surface: #1c1f28; --surface-2: #22262f;
+    --ink: #e9e3d4; --ink-soft: #b0aa98; --ink-faint: #837e6f;
+    --rule: #333844; --rule-soft: #2a2e38;
+    --accent: #74b6d9; --accent-2: #9fcfe8; --gold: #cfa451;
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 10px 30px rgba(0,0,0,.35);
+    --ev-strong: #5aae7f; --ev-plausible: #74a3cd; --ev-weak: #cba748; --ev-spec: #dd8f5f; --ev-modern: #d97a7a;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 18px;
+    line-height: 1.62;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  .wrap { max-width: 100%; }
+
+  /* ---- Top bar / nav ---- */
+  .topbar {
+    position: sticky; top: 0; z-index: 40;
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter: saturate(1.4) blur(8px);
+    border-bottom: 1px solid var(--rule);
+  }
+  .topbar-inner {
+    max-width: 1180px; margin: 0 auto; padding: 10px 22px;
+    display: flex; align-items: center; gap: 18px; flex-wrap: wrap;
+  }
+  .brand {
+    font-family: var(--font-mono); font-size: 12px; letter-spacing: .14em;
+    text-transform: uppercase; color: var(--accent); white-space: nowrap;
+    font-weight: 600;
+  }
+  .brand b { color: var(--ink); font-weight: 600; }
+  nav.jump { display: flex; gap: 2px; flex-wrap: wrap; margin-left: auto; }
+  nav.jump a {
+    font-family: var(--font-mono); font-size: 11.5px; letter-spacing: .04em;
+    color: var(--ink-soft); text-decoration: none; padding: 5px 9px; border-radius: 5px;
+    transition: background .15s, color .15s;
+  }
+  nav.jump a:hover { background: var(--surface-2); color: var(--accent); }
+  nav.jump a:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+  /* ---- Layout container ---- */
+  .page { max-width: 1180px; margin: 0 auto; padding: 0 22px 120px; }
+  .col { max-width: var(--maxw); margin: 0 auto; }
+  .col-wide { max-width: 980px; margin: 0 auto; }
+
+  /* ---- Hero ---- */
+  header.hero { padding: 74px 0 40px; border-bottom: 1px solid var(--rule); margin-bottom: 8px; }
+  .eyebrow {
+    font-family: var(--font-mono); font-size: 12px; letter-spacing: .22em;
+    text-transform: uppercase; color: var(--gold); margin: 0 0 20px;
+  }
+  h1.title {
+    font-family: var(--font-display); font-weight: 600;
+    font-size: clamp(2.5rem, 6vw, 4.1rem); line-height: 1.02;
+    letter-spacing: -.01em; margin: 0; text-wrap: balance;
+  }
+  h1.title .sub { display: block; color: var(--accent); font-style: italic; font-size: .5em; margin-top: .5em; letter-spacing: 0; }
+  .lede { font-size: 1.18rem; color: var(--ink-soft); margin: 30px 0 0; max-width: 60ch; }
+  .metaline {
+    display: flex; flex-wrap: wrap; gap: 8px 26px; margin-top: 34px;
+    font-family: var(--font-mono); font-size: 12px; color: var(--ink-faint); letter-spacing: .03em;
+  }
+  .metaline span b { color: var(--ink-soft); font-weight: 600; }
+
+  /* ---- Definition block ---- */
+  .definition {
+    background: var(--surface); border: 1px solid var(--rule);
+    border-left: 3px solid var(--accent); border-radius: 4px;
+    padding: 26px 30px; margin: 40px auto; box-shadow: var(--shadow);
+  }
+  .definition .lbl {
+    font-family: var(--font-mono); font-size: 11px; letter-spacing: .16em;
+    text-transform: uppercase; color: var(--accent); margin: 0 0 12px;
+  }
+  .definition p { margin: 0; font-size: 1.05rem; }
+  .definition em { color: var(--ink); font-style: italic; }
+
+  /* ---- Section scaffolding ---- */
+  section.agent { padding-top: 60px; scroll-margin-top: 70px; }
+  .agent-head { max-width: var(--maxw); margin: 0 auto 26px; }
+  .agent-tag {
+    font-family: var(--font-mono); font-size: 12px; letter-spacing: .14em;
+    text-transform: uppercase; color: var(--gold); display: flex; align-items: baseline; gap: 12px;
+  }
+  .agent-tag .n { color: var(--accent); }
+  h2.agent-title {
+    font-family: var(--font-display); font-weight: 600;
+    font-size: clamp(1.7rem, 3.6vw, 2.4rem); line-height: 1.1; letter-spacing: -.01em;
+    margin: 10px 0 0; text-wrap: balance;
+  }
+  .agent-obj { color: var(--ink-soft); font-size: 1.04rem; margin: 14px 0 0; }
+
+  h3.sub {
+    font-family: var(--font-display); font-weight: 600; font-size: 1.28rem;
+    margin: 42px 0 4px; max-width: var(--maxw); margin-left: auto; margin-right: auto;
+    padding-bottom: 8px; border-bottom: 1px solid var(--rule-soft); text-wrap: balance;
+  }
+  .col p, .col ul, .col ol { max-width: var(--maxw); margin-left: auto; margin-right: auto; }
+  p { margin: 18px auto; }
+  a.ref { color: var(--accent); text-decoration: none; border-bottom: 1px solid color-mix(in srgb, var(--accent) 35%, transparent); }
+  a.ref:hover { border-bottom-color: var(--accent); }
+  strong { color: var(--ink); }
+
+  ul.clean { list-style: none; padding: 0; }
+  ul.clean li { position: relative; padding-left: 22px; margin: 10px auto; }
+  ul.clean li::before { content: "—"; position: absolute; left: 0; color: var(--accent); }
+
+  /* ---- Evidence chips ---- */
+  .chip {
+    font-family: var(--font-mono); font-size: 10.5px; font-weight: 600;
+    letter-spacing: .06em; text-transform: uppercase; padding: 2px 8px;
+    border-radius: 999px; white-space: nowrap; display: inline-block;
+    border: 1px solid currentColor; line-height: 1.5;
+  }
+  .ev-strong { color: var(--ev-strong); }
+  .ev-plausible { color: var(--ev-plausible); }
+  .ev-weak { color: var(--ev-weak); }
+  .ev-spec { color: var(--ev-spec); }
+  .ev-modern { color: var(--ev-modern); }
+  .ev-channeled { color: var(--ink-faint); }
+
+  /* ---- Legend ---- */
+  .legend {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 10px; margin: 26px auto; max-width: var(--maxw);
+  }
+  .legend div {
+    border: 1px solid var(--rule); border-radius: 4px; padding: 10px 12px;
+    background: var(--surface); font-size: .82rem; color: var(--ink-soft);
+  }
+  .legend .swatch { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 7px; vertical-align: middle; }
+
+  /* ---- Source cards ---- */
+  .cards { display: grid; gap: 14px; max-width: var(--maxw); margin: 22px auto; }
+  .card {
+    background: var(--surface); border: 1px solid var(--rule); border-radius: 5px;
+    padding: 18px 20px; box-shadow: var(--shadow);
+  }
+  .card .ct { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+  .card h4 { font-family: var(--font-display); font-size: 1.12rem; font-weight: 600; margin: 0; line-height: 1.25; }
+  .card .yr { font-family: var(--font-mono); font-size: 12px; color: var(--ink-faint); white-space: nowrap; }
+  .card .kv { font-family: var(--font-mono); font-size: 11.5px; color: var(--ink-faint); margin: 8px 0 0; letter-spacing: .02em; }
+  .card p { margin: 12px 0 0; font-size: .98rem; max-width: none; }
+  .card .tags { margin-top: 14px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+
+  blockquote {
+    margin: 20px auto; max-width: var(--maxw); padding: 4px 0 4px 20px;
+    border-left: 3px solid var(--gold); color: var(--ink-soft); font-style: italic;
+  }
+  blockquote cite { display: block; font-style: normal; font-family: var(--font-mono); font-size: 11.5px; color: var(--ink-faint); margin-top: 8px; letter-spacing: .03em; }
+
+  /* ---- Comparison / audit tables ---- */
+  .tablewrap { overflow-x: auto; max-width: 1180px; margin: 26px auto; border: 1px solid var(--rule); border-radius: 6px; box-shadow: var(--shadow); }
+  table { border-collapse: collapse; width: 100%; font-size: .9rem; background: var(--surface); }
+  th, td { text-align: left; padding: 11px 14px; border-bottom: 1px solid var(--rule-soft); vertical-align: top; }
+  thead th {
+    font-family: var(--font-mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase;
+    color: var(--ink-soft); background: var(--surface-2); position: sticky; top: 0; white-space: nowrap;
+    border-bottom: 1px solid var(--rule);
+  }
+  tbody tr:last-child td { border-bottom: none; }
+  td.trad { font-family: var(--font-display); font-weight: 600; color: var(--ink); white-space: nowrap; }
+  .dot { font-size: 1.05rem; line-height: 1; }
+  .dot.y { color: var(--ev-strong); }
+  .dot.p { color: var(--ev-weak); }
+  .dot.n { color: var(--ink-faint); opacity: .5; }
+  td small { color: var(--ink-faint); font-size: .82em; display: block; margin-top: 2px; }
+
+  .audit td.claim { max-width: 320px; }
+  .audit td.note { color: var(--ink-soft); font-size: .86rem; }
+
+  /* ---- Bibliography ---- */
+  .bib { max-width: 980px; margin: 22px auto; display: grid; gap: 2px; }
+  .bib-item {
+    padding: 16px 4px; border-bottom: 1px solid var(--rule-soft); display: grid;
+    grid-template-columns: 1fr; gap: 6px;
+  }
+  .bib-item .bh { font-family: var(--font-body); }
+  .bib-item .au { color: var(--ink); font-weight: 600; }
+  .bib-item .ti { font-style: italic; }
+  .bib-item .meta { font-family: var(--font-mono); font-size: 11px; color: var(--ink-faint); letter-spacing: .02em; }
+  .bib-item .an { font-size: .92rem; color: var(--ink-soft); margin: 2px 0 0; }
+  .bib-tags { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 4px; }
+  .kw {
+    font-family: var(--font-mono); font-size: 10px; letter-spacing: .04em; color: var(--ink-faint);
+    background: var(--surface-2); border: 1px solid var(--rule-soft); border-radius: 3px; padding: 1px 6px;
+  }
+
+  /* ---- Callouts ---- */
+  .callout {
+    max-width: var(--maxw); margin: 26px auto; padding: 18px 22px; border-radius: 5px;
+    background: var(--surface-2); border: 1px solid var(--rule);
+    font-size: .96rem; color: var(--ink-soft);
+  }
+  .callout .lbl { font-family: var(--font-mono); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--gold); display: block; margin-bottom: 8px; }
+
+  .divider { height: 1px; background: var(--rule); max-width: 1180px; margin: 70px auto 0; border: 0; }
+
+  footer.foot { max-width: var(--maxw); margin: 40px auto 0; padding-top: 26px; border-top: 1px solid var(--rule); font-size: .86rem; color: var(--ink-faint); }
+  footer.foot p { max-width: none; margin: 8px 0; }
+  footer.foot code { font-family: var(--font-mono); font-size: .82rem; color: var(--ink-soft); }
+
+  .count { font-family: var(--font-mono); font-size: 12px; color: var(--ink-faint); }
+
+  @media (max-width: 640px) {
+    body { font-size: 17px; }
+    .page { padding: 0 16px 90px; }
+    header.hero { padding: 48px 0 32px; }
+    nav.jump { display: none; }
+  }
+</style>
+
+<div class="wrap">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <div class="brand"><b>Sex Magic Breathwork</b> · Research Dossier</div>
+      <nav class="jump" aria-label="Section navigation">
+        <a href="#a1">Direct Sources</a>
+        <a href="#a2">Magdalen Ms.</a>
+        <a href="#a3">Isis / Ka</a>
+        <a href="#a4">Analogues</a>
+        <a href="#a5">Primary Texts</a>
+        <a href="#a6">Evidence Audit</a>
+        <a href="#a7">Bibliography</a>
+      </nav>
+    </div>
+  </div>
+
+  <div class="page">
+    <header class="hero">
+      <div class="col-wide">
+        <p class="eyebrow">Comparative Esoteric History · Breadth-First Survey</p>
+        <h1 class="title">The Ascent of Erotic Fire
+          <span class="sub">sources, traditions &amp; evidence for a practice called sex&nbsp;magic&nbsp;breathwork</span>
+        </h1>
+        <p class="lede">A traceable map of every tradition that describes generating sexual energy, drawing it up the spine by breath, and refining it into a subtle body — sorted by what the evidence actually supports.</p>
+        <div class="metaline">
+          <span><b>Scope</b> 7 research tracks</span>
+          <span><b>Method</b> live-sourced, evidence-graded</span>
+          <span><b>Seed text</b> Kenyon &amp; Sion (2002)</span>
+          <span><b>Compiled</b> 2026-07-09</span>
+        </div>
+      </div>
+
+      <div class="definition col-wide">
+        <p class="lbl">Working definition under study</p>
+        <p><em>Sex magic breathwork</em> is the deliberate generation of erotic energy in the pelvis or genitals, the use of breath and focused awareness to move that energy upward through the spine or central channel, the induction of ecstatic or altered states, and the refinement or transfer of that energy into a subtle body (ka, light body, immortal body, or analogous vehicle).</p>
+      </div>
+
+      <div class="col-wide">
+        <p style="max-width:70ch; color:var(--ink-soft); font-size:.98rem;">The purpose is <strong>not</strong> to prove this practice historically existed, but to discover every source that describes or resembles the mechanism — and to say plainly, for each, what kind of claim it is. Every entry is graded on one scale:</p>
+        <div class="legend">
+          <div><span class="swatch" style="background:var(--ev-strong)"></span><strong>Well supported</strong> — primary evidence + scholarly consensus</div>
+          <div><span class="swatch" style="background:var(--ev-plausible)"></span><strong>Plausible</strong> — indirect or contested evidence</div>
+          <div><span class="swatch" style="background:var(--ev-weak)"></span><strong>Weak</strong> — thin, late, or disputed</div>
+          <div><span class="swatch" style="background:var(--ev-spec)"></span><strong>Speculative</strong> — analogy or inference only</div>
+          <div><span class="swatch" style="background:var(--ev-modern)"></span><strong>Modern invention</strong> — 19th–21st c. construction</div>
+          <div><span class="swatch" style="background:var(--ink-faint)"></span><strong>Channeled</strong> — presented as revelation, not history</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- ===================== AGENT 1 ===================== -->
+    <section class="agent" id="a1">
+      <div class="agent-head">
+        <p class="agent-tag"><span class="n">Track 01</span> · Direct Source Discovery</p>
+        <h2 class="agent-title">Sources that describe the full mechanism</h2>
+        <p class="agent-obj">Works that explicitly teach pelvic-energy generation → breath-driven ascent → transfer into a subtle body, whatever the vocabulary. Very few sources contain <em>all four</em> stages; most supply one or two, and the complete chain is largely a modern synthesis.</p>
+      </div>
+
+      <div class="col">
+        <p>The clearest finding of this track: <strong>the four-stage mechanism as a single, named, transmitted practice is overwhelmingly a phenomenon of the 19th–21st centuries.</strong> Older traditions contain every ingredient — pelvic heat, breath circulation, spinal ascent, an immortal body — but assembled differently, and rarely with the erotic and the breath-ascent elements fused as modern authors fuse them. The sources below are ranked by how completely and explicitly they state the whole chain.</p>
+
+        <div class="cards">
+          <div class="card">
+            <div class="ct"><h4>The Multi-Orgasmic Man / Taoist Secrets of Love</h4><span class="yr">1984 / 1996</span></div>
+            <p class="kv">Mantak Chia · manual · relevance ●●●●●</p>
+            <p>The most complete modern statement of the mechanism: seminal/ovarian energy is generated, retained rather than ejaculated, and drawn up the spine on the breath through the "Microcosmic Orbit" to be stored and refined. Chia explicitly markets this as ancient Taoist <em>neidan</em>, but his synthesis (and English framing) is thoroughly 20th-century.</p>
+            <div class="tags"><span class="chip ev-modern">Modern synthesis</span><span class="chip ev-plausible">Rooted in real neidan</span></div>
+          </div>
+
+          <div class="card">
+            <div class="ct"><h4>The Magdalen Manuscript: The Alchemies of Horus &amp; the Sex Magic of Isis</h4><span class="yr">2002</span></div>
+            <p class="kv">Tom Kenyon &amp; Judi Sion · channeled + exposition · relevance ●●●●●</p>
+            <p>States the mechanism almost verbatim: sexual energy (<em>sekhem</em>) raised up the <em>djed</em> (spine) via "Black &amp; Gold Serpent" breaths, generating ecstatic bliss "sent into the Ka body… to strengthen it." Explicitly the seed document for this program; analyzed in full under Track 02.</p>
+            <div class="tags"><span class="chip ev-channeled">Channeled</span><span class="chip ev-modern">Modern reconstruction</span></div>
+          </div>
+
+          <div class="card">
+            <div class="ct"><h4>Magia Sexualis / The Ansairetic Mystery</h4><span class="yr">c. 1873–74</span></div>
+            <p class="kv">Paschal Beverly Randolph · occult treatise · relevance ●●●●○</p>
+            <p>The founding text of Western sex magic. Randolph holds that the moment of orgasm opens the soul to the divine and can be "willed" toward a magical/spiritual aim. Contains the erotic-energy and altered-state stages, and a will-directed transfer — but the breath-up-the-spine element is faint; that is largely imported later from yoga.</p>
+            <div class="tags"><span class="chip ev-modern">Modern (documented)</span></div>
+          </div>
+
+          <div class="card">
+            <div class="ct"><h4>Serpent Power (Ṣaṭ-cakra-nirūpaṇa, trans.)</h4><span class="yr">1919</span></div>
+            <p class="kv">Arthur Avalon (Sir John Woodroffe) · translation + commentary · relevance ●●●●○</p>
+            <p>The channel through which "kundalini up the spine" entered Western esotericism. Translates genuine Sanskrit tantric material on the ascent of śakti through the cakras to union at the crown — the spinal-ascent + subtle-body stages in their most authentic form, though the source texts are medieval, not ancient, and the erotic stage is sublimated.</p>
+            <div class="tags"><span class="chip ev-plausible">Authentic source, late medieval</span></div>
+          </div>
+
+          <div class="card">
+            <div class="ct"><h4>Heavenly Bridegrooms / Psychic Wedlock</h4><span class="yr">c. 1894–1918</span></div>
+            <p class="kv">Ida Craddock · sexual-mystical treatise · relevance ●●●○○</p>
+            <p>Frames marital sex as a mystical sacrament with staged control of arousal toward spiritual union. Crowley called <em>Heavenly Bridegrooms</em> "one of the most remarkable human documents ever produced." Erotic + ecstatic stages present; the energetic-ascent language is nascent.</p>
+            <div class="tags"><span class="chip ev-modern">Modern (documented)</span></div>
+          </div>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">Dependency note</span>
+          Nearly every modern "complete-mechanism" source is <strong>derivative in a traceable way</strong>: Chia ← Taoist bedchamber &amp; neidan texts; Kenyon ← Woodroffe-style cakra/kundalini model + Egyptology + Vajrayana drops + channeling; Crowley ← Randolph (via Reuss/Kellner) + Woodroffe. The independent taproots are only three: <strong>Chinese neidan</strong>, <strong>Indian tantra</strong>, and <strong>19th-c. American sex magic</strong>. Egyptian material is grafted onto these, not the reverse.
+        </div>
+      </div>
+    </section>
+
+    <hr class="divider" />
+
+    <!-- ===================== AGENT 2 ===================== -->
+    <section class="agent" id="a2">
+      <div class="agent-head">
+        <p class="agent-tag"><span class="n">Track 02</span> · The Seed Document</p>
+        <h2 class="agent-title">Tom Kenyon &amp; <em>The Magdalen Manuscript</em></h2>
+        <p class="agent-obj">Extracting every historical, lineage, and named-practice claim from the seed text (Kenyon &amp; Sion, 2002 / rev. 2006), then tracing each outward and classifying its evidentiary status. Source read directly from the supplied full text.</p>
+      </div>
+
+      <div class="col">
+        <h3 class="sub">What the book claims to be</h3>
+        <p>Two interleaved voices. <strong>Judi Sion</strong> presents first-person material she says was <strong>channeled from Mary Magdalen</strong> ("Mary Magdalen made several references in our conversations…") — a personal account of a tantric partnership with "Yeshua." <strong>Tom Kenyon</strong> supplies the expository chapters on "Egyptian High Alchemy" and "the Alchemies of Horus." The book is therefore, by its own framing, primarily <span class="chip ev-channeled">Channeled</span> revelation wrapped in comparative-esoteric commentary — <strong>not</strong> a historical argument, and it mostly does not claim to be one.</p>
+
+        <h3 class="sub">Core mechanism, in the book's own terms</h3>
+        <p>The glossary and practice chapters lay out the exact mechanism under study, mapped onto Egyptian vocabulary:</p>
+        <ul class="clean">
+          <li><strong>Sekhem</strong> — life-force, glossed "that which makes things erect"; the energy raised up the spine.</li>
+          <li><strong>Djed</strong> — "the sacred pathway of the chakras," base of spine to crown; the ascent channel.</li>
+          <li><strong>Black &amp; Gold Serpents</strong> — lunar (ida) and solar (pingala) currents up the spine; breath is run along them.</li>
+          <li><strong>Ka</strong> — the "etheric double"; ecstatic energy is "sent into the Ka body… to strengthen it."</li>
+          <li><strong>Sahu</strong> — the "immortal energy body… Golden Raiment," the refined vehicle — the subtle-body-transfer stage.</li>
+          <li><strong>Uraeus</strong> — "the anointing," when sekhem reaches the brain, imagined as the serpent on the pharaoh's brow.</li>
+        </ul>
+
+        <blockquote>
+          "While the joining of the drops also produces bliss, this bliss is then sent into the Ka body for the purpose of strengthening it. According to the Magdalen, ecstatic states of consciousness strengthen the Ka."
+          <cite>— Magdalen Manuscript, glossary entry "Red Serpentine Drops"</cite>
+        </blockquote>
+
+        <h3 class="sub">The decisive tell: self-declared syncretism</h3>
+        <p>The book's own glossary <strong>openly maps Egyptian terms onto Indian and Tibetan ones</strong> — ida, pingala, chakra, kundalini, samadhi, siddhi, tantra are all defined and used as equivalents to djed, sekhem, uraeus. Kenyon even writes that his "Red/Gold Serpent" practice "is similar in many regards to a practice in Tibetan Vajrayana yoga using… the red and white drops." This is invaluable for the audit: the author is <strong>transparent that the framework is a modern synthesis</strong>, using Egyptian iconography as the skin over a fundamentally Indo-Tibetan tantric-yogic engine.</p>
+
+        <div class="callout">
+          <span class="lbl">Claim-by-claim trace</span>
+          <table style="width:100%; font-size:.86rem; margin-top:6px;">
+            <tbody>
+              <tr><td style="padding:6px 10px 6px 0;"><strong>Mary Magdalen &amp; Yeshua practiced tantric sex alchemy</strong></td><td style="padding:6px 0;"><span class="chip ev-channeled">Channeled</span> · no historical support; even the marriage is unattested (see Track 03/06).</td></tr>
+              <tr><td style="padding:6px 10px 6px 0;"><strong>A continuous "Temples of Isis" lineage taught this</strong></td><td style="padding:6px 0;"><span class="chip ev-modern">Modern invention</span> · no evidence Isis cult taught spinal sex-energy alchemy.</td></tr>
+              <tr><td style="padding:6px 10px 6px 0;"><strong>Ka as an energy body worked on by breath</strong></td><td style="padding:6px 0;"><span class="chip ev-spec">Speculative</span> · ka is real Egyptian theology, but the "etheric double / energy vehicle" reading is Theosophical.</td></tr>
+              <tr><td style="padding:6px 10px 6px 0;"><strong>Sekhem = raiseable serpent life-force</strong></td><td style="padding:6px 0;"><span class="chip ev-weak">Weak</span> · sekhem means "power/might"; the kundalini gloss is modern (see Track 03).</td></tr>
+              <tr><td style="padding:6px 10px 6px 0;"><strong>Djed = spinal chakra channel</strong></td><td style="padding:6px 0;"><span class="chip ev-modern">Modern invention</span> · djed is a stability pillar/Osiris' backbone; the chakra-ladder reading is 20th-c.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p>The book carries <strong>no scholarly bibliography or footnotes</strong> (the text ends in a glossary, not references), which is itself a finding: its authority is presented as experiential and revealed, not documented. Independent corroboration for its <em>historical</em> claims is essentially nil; independent corroboration for its <em>practices</em> exists only because those practices are borrowed from living tantric and Taoist traditions.</p>
+      </div>
+    </section>
+
+    <hr class="divider" />
+
+    <!-- ===================== AGENT 3 ===================== -->
+    <section class="agent" id="a3">
+      <div class="agent-head">
+        <p class="agent-tag"><span class="n">Track 03</span> · Egypt, Isis &amp; the Ka</p>
+        <h2 class="agent-title">What ancient Egypt actually attests</h2>
+        <p class="agent-obj">Separating genuine Egyptian and Greco-Roman evidence from later reinterpretation, across the ka / ba / akh, the Isis mysteries, and claims of temple sacred sexuality.</p>
+      </div>
+
+      <div class="col">
+        <h3 class="sub">The soul-parts are real; the "energy body" reading is not</h3>
+        <p>The <strong>ka</strong> (life-force / double), <strong>ba</strong> (mobile personality, often "celestial soul"), and <strong>akh</strong> (the effective, transfigured dead) are well-attested from the Pyramid Texts onward. <span class="chip ev-strong">Well supported</span> But in Egyptian theology these are components of a <em>person surviving death</em>, sustained by offerings and ritual — not an "etheric double" charged by breath and sexual energy. That energetic reinterpretation is <strong>Theosophical and New Age</strong>, layered on in the 19th–20th centuries. <span class="chip ev-modern">Modern reinterpretation</span></p>
+
+        <h3 class="sub">Sexual regeneration in myth — yes; a human breath-practice — no</h3>
+        <p>Egyptian religion is saturated with <strong>generative sexuality as cosmic principle</strong>: Atum creating by masturbation; Isis, as a kite, hovering over the revived, ithyphallic Osiris to conceive Horus (attested in the Pyramid Texts and depicted at Abydos). <span class="chip ev-strong">Well supported</span> This is genuine sacred-sexual <em>symbolism</em> of death-and-regeneration. What is <strong>absent</strong> is any evidence that priests performed a sexual breath-alchemy to raise energy up the spine. <span class="chip ev-modern">Modern projection</span></p>
+
+        <blockquote>
+          Isis "fashions an artificial phallus, magically restores Osiris's potency, and taking the form of a falcon hovers over his body, couples with him, and conceives Horus" — a post-mortem conception depicted in the Ptah-Sokar chapel at Abydos.
+          <cite>— summarizing the Osiris myth in the Pyramid Texts &amp; Abydos reliefs</cite>
+        </blockquote>
+
+        <h3 class="sub">The Isis Mysteries: ecstatic rebirth, but veiled</h3>
+        <p>By the Greco-Roman period the Mysteries of Isis were a major initiatory cult. Our best window is <strong>Apuleius, <em>Golden Ass</em> Book XI</strong> (2nd c. CE) and <strong>Plutarch, <em>On Isis and Osiris</em></strong>. Apuleius describes a night initiation of symbolic death, descent, and rebirth into the light of the sun-god — genuine <em>ecstatic, transformative ritual</em>. <span class="chip ev-strong">Well supported (as ritual)</span> But Apuleius pointedly refuses to disclose the secret, and <strong>nothing in the sources describes sexual technique or spinal energy</strong>. The "altered-state rebirth" stage of our mechanism has a real ancient analogue here; the erotic and breath-ascent stages do not.</p>
+
+        <h3 class="sub">Temple "sacred sexuality"</h3>
+        <p>The popular image of Isis temples as sites of sacred sex is <strong>not supported</strong> by Egyptology; ritual purity rules generally <em>excluded</em> sexual activity from temple precincts. Claims of "priestess-incarnates of Isis" performing sex initiations (as in the seed text) are modern. <span class="chip ev-modern">Modern invention</span></p>
+
+        <div class="callout">
+          <span class="lbl">Sekhem — a philology check</span>
+          Egyptologically, <strong>sḫm (sekhem)</strong> means "power, might"; it names a divine potency, a sceptre of authority, and a faculty of the blessed dead. The rendering of sekhem as a raiseable, serpent-like life-force equivalent to kundalini/chi/prana is a <strong>modern energy-healing coinage</strong> (cf. "Sekhem/SKHM" Reiki lineages), not an ancient doctrine. <span class="chip ev-modern">Modern</span>
+        </div>
+      </div>
+    </section>
+
+    <hr class="divider" />
+
+    <!-- ===================== AGENT 4 ===================== -->
+    <section class="agent" id="a4">
+      <div class="agent-head">
+        <p class="agent-tag"><span class="n">Track 04</span> · Analogous Traditions</p>
+        <h2 class="agent-title">The same shape in many houses</h2>
+        <p class="agent-obj">Traditions structurally similar to the mechanism, compared across its component stages. A filled dot = the tradition strongly and explicitly contains that stage; half = partial or contested; empty = largely absent.</p>
+      </div>
+
+      <div class="tablewrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Tradition</th>
+              <th>Pelvic / sexual energy</th>
+              <th>Breath control</th>
+              <th>Spinal / central-channel ascent</th>
+              <th>Ecstatic state</th>
+              <th>Subtle-body / immortal vehicle</th>
+              <th>Erotic union central?</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="trad">Taoist Neidan<small>Han–present, China</small></td>
+              <td><span class="dot y">●</span> jing</td>
+              <td><span class="dot y">●</span> central</td>
+              <td><span class="dot y">●</span> Microcosmic Orbit</td>
+              <td><span class="dot p">◐</span> secondary</td>
+              <td><span class="dot y">●</span> immortal fetus / yang-shen</td>
+              <td><span class="dot p">◐</span> paired &amp; solo forms</td>
+            </tr>
+            <tr>
+              <td class="trad">Hindu Tantra / Kundalini<small>c. 6th c. CE–present</small></td>
+              <td><span class="dot y">●</span> śakti at base</td>
+              <td><span class="dot y">●</span> prāṇāyāma</td>
+              <td><span class="dot y">●</span> suṣumnā / cakras</td>
+              <td><span class="dot y">●</span> ānanda / samādhi</td>
+              <td><span class="dot y">●</span> divine/subtle body</td>
+              <td><span class="dot p">◐</span> left-hand only</td>
+            </tr>
+            <tr>
+              <td class="trad">Vajrayana (completion stage)<small>c. 8th c. CE–present</small></td>
+              <td><span class="dot y">●</span> tummo / drops</td>
+              <td><span class="dot y">●</span> vase breath</td>
+              <td><span class="dot y">●</span> central channel (avadhūti)</td>
+              <td><span class="dot y">●</span> bliss-emptiness</td>
+              <td><span class="dot y">●</span> illusory / rainbow body</td>
+              <td><span class="dot y">●</span> karmamudrā</td>
+            </tr>
+            <tr>
+              <td class="trad">Kashmir Śaivism<small>c. 9th–12th c. CE</small></td>
+              <td><span class="dot p">◐</span> internalized</td>
+              <td><span class="dot y">●</span> yes</td>
+              <td><span class="dot y">●</span> central channel</td>
+              <td><span class="dot y">●</span> spanda / camatkāra</td>
+              <td><span class="dot p">◐</span> recognition, not vehicle</td>
+              <td><span class="dot p">◐</span> ritualized then sublimated</td>
+            </tr>
+            <tr>
+              <td class="trad">Egyptian (as attested)<small>Old Kingdom–Roman</small></td>
+              <td><span class="dot p">◐</span> mythic generativity</td>
+              <td><span class="dot n">●</span> not as technique</td>
+              <td><span class="dot n">●</span> absent</td>
+              <td><span class="dot y">●</span> Isis-mystery rebirth</td>
+              <td><span class="dot y">●</span> ka / ba / akh / sahu</td>
+              <td><span class="dot n">●</span> symbolic only</td>
+            </tr>
+            <tr>
+              <td class="trad">Gnostic bridal chamber<small>2nd–4th c. CE</small></td>
+              <td><span class="dot p">◐</span> mostly sacramental</td>
+              <td><span class="dot n">●</span> absent</td>
+              <td><span class="dot n">●</span> absent</td>
+              <td><span class="dot p">◐</span> mystical union</td>
+              <td><span class="dot y">●</span> reunited syzygy</td>
+              <td><span class="dot p">◐</span> disputed (symbol vs. rite)</td>
+            </tr>
+            <tr>
+              <td class="trad">Hermeticism<small>2nd–3rd c. CE (Greek)</small></td>
+              <td><span class="dot n">●</span> absent</td>
+              <td><span class="dot p">◐</span> some</td>
+              <td><span class="dot n">●</span> absent</td>
+              <td><span class="dot y">●</span> ecstatic rebirth (C.H. XIII)</td>
+              <td><span class="dot y">●</span> "body of powers" reborn</td>
+              <td><span class="dot n">●</span> no</td>
+            </tr>
+            <tr>
+              <td class="trad">Kabbalah<small>13th c.–present</small></td>
+              <td><span class="dot p">◐</span> yesod / union</td>
+              <td><span class="dot n">●</span> minor</td>
+              <td><span class="dot p">◐</span> sefirotic ascent</td>
+              <td><span class="dot p">◐</span> devekut</td>
+              <td><span class="dot p">◐</span> tikkun of divine pair</td>
+              <td><span class="dot p">◐</span> theurgic, marital</td>
+            </tr>
+            <tr>
+              <td class="trad">Western sex magic<small>1850s–present</small></td>
+              <td><span class="dot y">●</span> orgasmic charge</td>
+              <td><span class="dot p">◐</span> imported from yoga</td>
+              <td><span class="dot p">◐</span> imported from yoga</td>
+              <td><span class="dot y">●</span> orgasm as gateway</td>
+              <td><span class="dot p">◐</span> "body of light" (later)</td>
+              <td><span class="dot y">●</span> central</td>
+            </tr>
+            <tr>
+              <td class="trad">Modern breathwork<small>1960s–present</small></td>
+              <td><span class="dot n">●</span> not inherently</td>
+              <td><span class="dot y">●</span> the whole method</td>
+              <td><span class="dot p">◐</span> sometimes claimed</td>
+              <td><span class="dot y">●</span> non-ordinary states</td>
+              <td><span class="dot n">●</span> psychological framing</td>
+              <td><span class="dot n">●</span> no</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="col">
+        <p><strong>Reading the table.</strong> Only <strong>Vajrayana completion-stage practice</strong> and, to a slightly lesser degree, <strong>Taoist neidan</strong> and <strong>Hindu Tantra</strong>, contain the whole chain — erotic charge, breath, central-channel ascent, ecstasy, and an immortal subtle body — as an integrated, transmitted technique. These are the true structural parents of "sex magic breathwork." Egyptian religion supplies the <em>vocabulary and imagery</em> (ka, sahu, serpent-on-the-brow, death-and-rebirth) but not the technique; Gnostic, Hermetic and Kabbalistic materials supply <em>union and rebirth</em> motifs but not spinal breath-ascent. The modern practice is best understood as an <strong>Indo-Tibetan engine in Egyptian and Christian-esoteric dress.</strong></p>
+
+        <div class="callout">
+          <span class="lbl">Important difference, not just similarity</span>
+          The <em>goal</em> diverges sharply. Vajrayana harnesses bliss to realize <strong>emptiness</strong> and renounce clinging; classical Tantra and neidan aim at liberation or immortality through <strong>retention and sublimation</strong> (often anti-orgasmic). Modern sex-magic breathwork typically keeps the erotic charge as the <em>point</em> and reframes the goal as self-actualization or "strengthening the light body." Same mechanics, different metaphysics — a distinction the seed literature tends to blur.
+        </div>
+      </div>
+    </section>
+
+    <hr class="divider" />
+
+    <!-- ===================== AGENT 5 ===================== -->
+    <section class="agent" id="a5">
+      <div class="agent-head">
+        <p class="agent-tag"><span class="n">Track 05</span> · Primary Source Library</p>
+        <h2 class="agent-title">The texts themselves, and where to read them</h2>
+        <p class="agent-obj">Primary and near-primary sources, with the best scholarly translation, and whether the connection to the mechanism is <strong>direct</strong> (the text teaches it) or <strong>analogical</strong> (it supplies a motif later borrowed).</p>
+      </div>
+
+      <div class="tablewrap">
+        <table>
+          <thead>
+            <tr><th>Work</th><th>Best English edition</th><th>Relevance to mechanism</th><th>Connection</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="trad">Pyramid Texts<small>c. 2400 BCE</small></td><td>James P. Allen, <em>The Ancient Egyptian Pyramid Texts</em> (SBL, 2005)</td><td>Ka/ba/akh, Osiris resurrection &amp; post-mortem conception of Horus; ascent of the king to the sky</td><td><span class="chip ev-spec">Analogical</span></td></tr>
+            <tr><td class="trad">Coffin Texts<small>c. 2100 BCE</small></td><td>R. O. Faulkner, <em>The Ancient Egyptian Coffin Texts</em> (3 vols.)</td><td>Transformation spells; becoming an akh; transfiguration of the dead</td><td><span class="chip ev-spec">Analogical</span></td></tr>
+            <tr><td class="trad">Book of the Dead<small>New Kingdom</small></td><td>R. O. Faulkner / O. Goelet (Chronicle, rev.)</td><td>Sahu ("glorious body"), sekhem among soul-powers, solar rebirth</td><td><span class="chip ev-spec">Analogical</span></td></tr>
+            <tr><td class="trad">Plutarch, <em>On Isis &amp; Osiris</em><small>c. 100 CE</small></td><td>Griffiths (Univ. of Wales, 1970), with commentary</td><td>Philosophical account of the myth; kyphi &amp; ritual; allegorical reading of Osiris</td><td><span class="chip ev-plausible">Direct (mystery cult)</span></td></tr>
+            <tr><td class="trad">Apuleius, <em>Golden Ass</em> Bk XI<small>c. 170 CE</small></td><td>J. G. Griffiths, <em>The Isis-Book</em> (Brill, 1975)</td><td>First-person Isis initiation: symbolic death, descent, ecstatic rebirth into solar light</td><td><span class="chip ev-plausible">Direct (ecstatic rebirth)</span></td></tr>
+            <tr><td class="trad">Greek Magical Papyri (PGM)<small>2nd c. BCE–5th c. CE</small></td><td>H. D. Betz (ed.), <em>The Greek Magical Papyri in Translation</em> (Chicago, 1986)</td><td>Erotic (agōgē) spells; the "Mithras Liturgy" visionary ascent with breath-drawing of divine pneuma</td><td><span class="chip ev-plausible">Direct (partial)</span></td></tr>
+            <tr><td class="trad">Corpus Hermeticum<small>2nd–3rd c. CE</small></td><td>Brian P. Copenhaver, <em>Hermetica</em> (Cambridge, 1992)</td><td>Treatise XIII: ecstatic "rebirth" into a body of divine powers — the subtle-body stage, non-erotic</td><td><span class="chip ev-spec">Analogical</span></td></tr>
+            <tr><td class="trad">Nag Hammadi (Gospel of Philip)<small>3rd–4th c. CE</small></td><td>Marvin Meyer (ed.), <em>The Nag Hammadi Scriptures</em> (HarperOne, 2007)</td><td>Bridal chamber; syzygy reunion; Magdalene as <em>koinōnos</em> — union/rebirth motif</td><td><span class="chip ev-spec">Analogical / disputed</span></td></tr>
+            <tr><td class="trad">Tantric scriptures<small>e.g. Vijñāna-bhairava; Kaula texts</small></td><td>Jaideva Singh trans.; texts in D. G. White, <em>Tantra in Practice</em> (Princeton, 2000)</td><td>Central-channel ascent, cakras, kuṇḍalinī, ritual sexual union (Kaula)</td><td><span class="chip ev-strong">Direct</span></td></tr>
+            <tr><td class="trad">Ṣaṭ-cakra-nirūpaṇa<small>16th c. CE</small></td><td>Woodroffe, <em>The Serpent Power</em> (1919) — dated but foundational</td><td>The canonical description of the six cakras and kuṇḍalinī's ascent</td><td><span class="chip ev-strong">Direct</span></td></tr>
+            <tr><td class="trad"><em>The Secret of the Golden Flower</em><small>Qing-era, older roots</small></td><td>Thomas Cleary (HarperCollins, 1991) — over Wilhelm/Jung</td><td>Neidan circulation of light/qi; the immortal spirit-body</td><td><span class="chip ev-strong">Direct</span></td></tr>
+            <tr><td class="trad">Taoist "bedchamber arts" &amp; neidan<small>Han–Tang onward</small></td><td>Douglas Wile, <em>Art of the Bedchamber</em> (SUNY, 1992)</td><td>Sexual essence retention &amp; transmutation; the historical taproot of modern Taoist sexual yoga</td><td><span class="chip ev-strong">Direct</span></td></tr>
+            <tr><td class="trad">Western sex-magic corpus<small>1870s–1940s</small></td><td>Randolph (ed. Deveney); Crowley, <em>Liber Aleph</em> / <em>De Arte Magica</em></td><td>Orgasm as spiritual/magical gateway; later fusion with kundalini</td><td><span class="chip ev-strong">Direct (modern)</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="col">
+        <p class="count">Direct sources cluster in the Indian, Tibetan, Chinese and modern-Western columns. Every Egyptian and most Greco-Roman/Gnostic entries connect only <strong>analogically</strong> — they are the imagery pool the modern synthesis drew from, not manuals of the practice.</p>
+      </div>
+    </section>
+
+    <hr class="divider" />
+
+    <!-- ===================== AGENT 6 ===================== -->
+    <section class="agent" id="a6">
+      <div class="agent-head">
+        <p class="agent-tag"><span class="n">Track 06</span> · Evidence Audit</p>
+        <h2 class="agent-title">Every major claim, graded</h2>
+        <p class="agent-obj">The load-bearing claims surfaced across all tracks, each with its earliest real source, scholarly standing, and a verdict. This is the honesty ledger the program asked for.</p>
+      </div>
+
+      <div class="tablewrap">
+        <table class="audit">
+          <thead>
+            <tr><th>Claim</th><th>Earliest genuine source</th><th>Scholarly standing</th><th>Verdict</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="claim">Kuṇḍalinī / śakti rises through the central channel and cakras to union</td><td class="note">Tantric Śaiva texts, c. 6th–12th c. CE; classic in 16th-c. Ṣaṭ-cakra-nirūpaṇa</td><td class="note">Well documented as a real doctrine &amp; practice</td><td><span class="chip ev-strong">Well supported</span></td></tr>
+            <tr><td class="claim">Neidan transmutes sexual essence (jing) up the spine into an immortal spirit-body</td><td class="note">Bedchamber arts (Han); neidan systematized Tang–Song</td><td class="note">Attested; modern popular forms (Chia) are synthesized</td><td><span class="chip ev-strong">Well supported</span></td></tr>
+            <tr><td class="claim">Vajrayana uses sexual union (karmamudrā) + inner heat to yield bliss-emptiness &amp; a subtle body</td><td class="note">Anuttarayoga tantras, c. 8th c. CE onward</td><td class="note">Well documented in Buddhist studies</td><td><span class="chip ev-strong">Well supported</span></td></tr>
+            <tr><td class="claim">The Isis Mysteries staged an ecstatic death-and-rebirth initiation</td><td class="note">Apuleius, <em>Golden Ass</em> XI; Plutarch (both 1st–2nd c. CE)</td><td class="note">Accepted, though details deliberately veiled</td><td><span class="chip ev-strong">Well supported</span></td></tr>
+            <tr><td class="claim">Egyptian ka / ba / akh / sahu are attested afterlife "bodies"</td><td class="note">Pyramid Texts, c. 2400 BCE</td><td class="note">Core Egyptological consensus</td><td><span class="chip ev-strong">Well supported</span></td></tr>
+            <tr><td class="claim">Egyptian myth encodes sacred sexual regeneration (Isis &amp; Osiris)</td><td class="note">Pyramid Texts; Abydos reliefs</td><td class="note">Well attested as symbol/myth</td><td><span class="chip ev-strong">Well supported</span></td></tr>
+            <tr><td class="claim">Western sex magic (orgasm as spiritual gateway) exists as a tradition</td><td class="note">P. B. Randolph, c. 1870s; O.T.O./Crowley, 1910s</td><td class="note">Documented modern movement</td><td><span class="chip ev-strong">Well supported (modern)</span></td></tr>
+            <tr><td class="claim">The Gnostic "bridal chamber" involved actual sexual ritual</td><td class="note">Gospel of Philip, 3rd–4th c. CE</td><td class="note">Genuinely disputed; many read it as sacramental symbol</td><td><span class="chip ev-plausible">Plausible / contested</span></td></tr>
+            <tr><td class="claim">PGM &amp; the "Mithras Liturgy" use breath to draw in divine pneuma during ascent</td><td class="note">Greek Magical Papyri, 2nd–4th c. CE</td><td class="note">Text is real; "breathwork" reading is partial</td><td><span class="chip ev-plausible">Plausible</span></td></tr>
+            <tr><td class="claim">Jesus &amp; Mary Magdalene were married / sexual partners</td><td class="note">Gospel of Philip (koinōnos); no earlier source</td><td class="note">No scholarly consensus; "Gospel of Jesus's Wife" exposed as forgery</td><td><span class="chip ev-weak">Weak</span></td></tr>
+            <tr><td class="claim">Egyptian <em>sekhem</em> denotes a raiseable kundalini-like life-force</td><td class="note">No ancient source; modern energy-healing usage</td><td class="note">Contradicts philology (sekhem = "power/might")</td><td><span class="chip ev-weak">Weak</span></td></tr>
+            <tr><td class="claim">The Egyptian <em>djed</em> is a chakra ladder up the spine</td><td class="note">No ancient source; 20th-c. esoteric reading</td><td class="note">Djed = stability pillar / Osiris' backbone</td><td><span class="chip ev-modern">Modern invention</span></td></tr>
+            <tr><td class="claim">Isis temples ran sexual-initiation priestess lineages</td><td class="note">No ancient source; modern reconstruction</td><td class="note">Contradicted by temple purity norms</td><td><span class="chip ev-modern">Modern invention</span></td></tr>
+            <tr><td class="claim">A continuous "Egyptian sex-magic breathwork" lineage reaches the present</td><td class="note">No source before 20th-c. esotericism</td><td class="note">A retro-projection assembling Indo-Tibetan technique onto Egypt</td><td><span class="chip ev-modern">Modern invention</span></td></tr>
+            <tr><td class="claim">Mary Magdalen's channeled first-person account (the seed text)</td><td class="note">Kenyon &amp; Sion, 2002</td><td class="note">Presented as revelation; outside historical method</td><td><span class="chip ev-channeled">Channeled</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="col">
+        <div class="callout">
+          <span class="lbl">The audit in one sentence</span>
+          The <strong>mechanism</strong> is well supported — as a living Indian, Tibetan, and Chinese technology, plus a documented modern Western one. The <strong>Egyptian pedigree</strong> for it is not: authentic Egyptian materials are real but describe different things, and the specific claim of an ancient Egyptian sexual breath-alchemy is a 19th–21st-century construction, honestly presented in the seed text as revealed rather than researched.
+        </div>
+      </div>
+    </section>
+
+    <hr class="divider" />
+
+    <!-- ===================== AGENT 7 ===================== -->
+    <section class="agent" id="a7">
+      <div class="agent-head">
+        <p class="agent-tag"><span class="n">Track 07</span> · Master Bibliography</p>
+        <h2 class="agent-title">Annotated &amp; tagged sources</h2>
+        <p class="agent-obj">A working, expandable bibliography. Each entry carries a credibility read and controlled keywords. Ordered roughly from primary scholarship toward modern esoteric material.</p>
+      </div>
+
+      <div class="bib">
+        <div class="bib-item">
+          <div class="bh"><span class="au">Allen, James P.</span> <span class="ti">The Ancient Egyptian Pyramid Texts.</span></div>
+          <div class="meta">2005 · SBL · primary-text translation · Old Kingdom</div>
+          <p class="an">Standard scholarly translation. Anchors ka/ba/akh and the Osirian resurrection; the bedrock against which esoteric readings are checked. <span class="chip ev-strong">High credibility</span></p>
+          <div class="bib-tags"><span class="kw">Isis</span><span class="kw">ka</span><span class="kw">ba</span><span class="kw">akh</span><span class="kw">immortal body</span></div>
+        </div>
+
+        <div class="bib-item">
+          <div class="bh"><span class="au">Griffiths, J. Gwyn.</span> <span class="ti">Apuleius: The Isis-Book (Metamorphoses XI).</span></div>
+          <div class="meta">1975 · Brill · critical edition &amp; commentary · Roman Egypt</div>
+          <p class="an">The definitive treatment of the fullest surviving account of an Isis initiation. Essential for the "ecstatic rebirth" stage. <span class="chip ev-strong">High credibility</span></p>
+          <div class="bib-tags"><span class="kw">Isis</span><span class="kw">ecstasy</span><span class="kw">sacred sexuality</span><span class="kw">subtle body</span></div>
+        </div>
+
+        <div class="bib-item">
+          <div class="bh"><span class="au">Betz, Hans Dieter (ed.).</span> <span class="ti">The Greek Magical Papyri in Translation.</span></div>
+          <div class="meta">1986 · Univ. of Chicago Press · primary corpus · Greco-Roman Egypt</div>
+          <p class="an">Erotic spells and the "Mithras Liturgy" breath-ascent. Direct evidence for breath + visionary ascent, partial for the erotic dimension. <span class="chip ev-strong">High credibility</span></p>
+          <div class="bib-tags"><span class="kw">breathwork</span><span class="kw">ecstasy</span><span class="kw">Hermeticism</span></div>
+        </div>
+
+        <div class="bib-item">
+          <div class="bh"><span class="au">Copenhaver, Brian P.</span> <span class="ti">Hermetica: The Greek Corpus Hermeticum and the Latin Asclepius.</span></div>
+          <div class="meta">1992 · Cambridge Univ. Press · translation + notes · Late Antiquity</div>
+          <p class="an">The reliable Hermetica. Treatise XIII (rebirth into a body of powers) is the key analogue for the subtle-body stage. <span class="chip ev-strong">High credibility</span></p>
+          <div class="bib-tags"><span class="kw">Hermeticism</span><span class="kw">subtle body</span><span class="kw">ecstasy</span></div>
+        </div>
+
+        <div class="bib-item">
+          <div class="bh"><span class="au">Meyer, Marvin (ed.).</span> <span class="ti">The Nag Hammadi Scriptures.</span></div>
+          <div class="meta">2007 · HarperOne · translation · 3rd–4th c. CE</div>
+          <p class="an">Gospel of Philip &amp; the bridal-chamber material. Read alongside Karen King on Magdalene to keep symbol and rite distinct. <span class="chip ev-strong">High credibility</span></p>
+          <div class="bib-tags"><span class="kw">sacred sexuality</span><span class="kw">Mary Magdalene</span><span class="kw">sacred union</span></div>
+        </div>
+
+        <div class="bib-item">
+          <div class="bh"><span class="au">White, David Gordon.</span> <span class="ti">Kiss of the Yoginī: "Tantric Sex" in Its South Asian Contexts</span> · <span class="ti">Tantra in Practice (ed.).</span></div>
+          <div class="meta">2003 / 2000 · Univ. of Chicago &amp; Princeton · scholarship · medieval India</div>
+          <p class="an">The leading historian of tantra; corrects popular "tantric sex" myths and grounds the real ritual and physiology. Indispensable for Track 04. <span class="chip ev-strong">High credibility</span></p>
+          <div class="bib-tags"><span class="kw">Tantra</span><span class="kw">kundalini</span><span class="kw">spinal energy</span><span class="kw">sexual alchemy</span></div>
+        </div>
+
+        <div class="bib-item">
+          <div class="bh"><span class="au">Wile, Douglas.</span> <span class="ti">Art of the Bedchamber: The Chinese Sexual Yoga Classics.</span></div>
+          <div class="meta">1992 · SUNY Press · translation + study · Han–Qing China</div>
+          <p class="an">Scholarly translations of the source texts behind Taoist sexual yoga — the historical taproot Chia popularizes. <span class="chip ev-strong">High credibility</span></p>
+          <div class="bib-tags"><span class="kw">Taoist alchemy</span><span class="kw">inner alchemy</span><span class="kw">sexual alchemy</span><span class="kw">immortal body</span></div>
+        </div>
+
+        <div class="bib-item">
+          <div class="bh"><span class="au">Cleary, Thomas (trans.).</span> <span class="ti">The Secret of the Golden Flower.</span></div>
+          <div class="meta">1991 · HarperCollins · translation · Qing (older roots)</div>
+          <p class="an">Preferred over the Wilhelm/Jung version; a primary neidan meditation on circulating light and forming the spirit-body. <span class="chip ev-plausible">Reliable translation</span></p>
+          <div class="bib-tags"><span class="kw">Taoist alchemy</span><span class="kw">inner alchemy</span><span class="kw">light body</span></div>
+        </div>
+
+        <div class="bib-item">
+          <div class="bh"><span class="au">Woodroffe, Sir John (Arthur Avalon).</span> <span class="ti">The Serpent Power.</span></div>
+          <div class="meta">1919 · translation + essay · (source text 16th c.)</div>
+          <p class="an">Dated but historically pivotal: the conduit that carried cakra/kuṇḍalinī doctrine into Western esotericism — and thence into books like the seed text. <span class="chip ev-plausible">Foundational, use critically</span></p>
+          <div class="bib-tags"><span class="kw">kundalini</span><span class="kw">spinal energy</span><span class="kw">subtle body</span></div>
+        </div>
+
+        <div class="bib-item">
+          <div class="bh"><span class="au">Urban, Hugh B.</span> <span class="ti">Magia Sexualis: Sex, Magic, and Liberation in Modern Western Esotericism.</span></div>
+          <div class="meta">2006 · Univ. of California Press · history · modern West</div>
+          <p class="an">The scholarly history of Western sex magic (Randolph → O.T.O. → Crowley → neo-tantra). Best single frame for how the modern synthesis formed. <span class="chip ev-strong">High credibility</span></p>
+          <div class="bib-tags"><span class="kw">sexual alchemy</span><span class="kw">sacred sexuality</span><span class="kw">breathwork</span></div>
+        </div>
+
+        <div class="bib-item">
+          <div class="bh"><span class="au">Deveney, John Patrick.</span> <span class="ti">Paschal Beverly Randolph: A Nineteenth-Century Black American Spiritualist, Rosicrucian, and Sex Magician.</span></div>
+          <div class="meta">1997 · SUNY Press · biography/history · 19th c. US</div>
+          <p class="an">Documents the actual origin point of Western sex magic and dispels its own claimed "ancient Oriental" lineage. <span class="chip ev-strong">High credibility</span></p>
+          <div class="bib-tags"><span class="kw">sexual alchemy</span><span class="kw">sacred sexuality</span></div>
+        </div>
+
+        <div class="bib-item">
+          <div class="bh"><span class="au">Chia, Mantak.</span> <span class="ti">Taoist Secrets of Love: Cultivating Male Sexual Energy</span> · <span class="ti">The Multi-Orgasmic Man.</span></div>
+          <div class="meta">1984 / 1996 · Aurora / HarperOne · practice manual · modern</div>
+          <p class="an">The most complete modern statement of the mechanism; real neidan roots, but a popularized 20th-c. synthesis, not an ancient text. <span class="chip ev-weak">Practice, not history</span></p>
+          <div class="bib-tags"><span class="kw">Taoist alchemy</span><span class="kw">breathwork</span><span class="kw">spinal energy</span><span class="kw">sexual alchemy</span></div>
+        </div>
+
+        <div class="bib-item">
+          <div class="bh"><span class="au">Kenyon, Tom &amp; Judi Sion.</span> <span class="ti">The Magdalen Manuscript: The Alchemies of Horus &amp; the Sex Magic of Isis.</span></div>
+          <div class="meta">2002 (rev. 2006) · ORB / Sounds True · channeled + esoteric exposition · modern</div>
+          <p class="an">The seed document. Explicitly self-syncretizing (Egyptian terms mapped to yoga/Vajrayana), no bibliography, Magdalen material presented as channeled. Primary object of study, not a historical authority. <span class="chip ev-channeled">Channeled</span> <span class="chip ev-modern">Modern reconstruction</span></p>
+          <div class="bib-tags"><span class="kw">Tom Kenyon</span><span class="kw">Mary Magdalene</span><span class="kw">Isis</span><span class="kw">ka</span><span class="kw">sacred sexuality</span><span class="kw">breathwork</span></div>
+        </div>
+
+        <div class="bib-item">
+          <div class="bh"><span class="au">Hornung, Erik.</span> <span class="ti">The Secret Lore of Egypt: Its Impact on the West.</span></div>
+          <div class="meta">2001 · Cornell Univ. Press · history of reception · antiquity→modern</div>
+          <p class="an">The essential corrective: traces how "Egyptosophy" (esoteric Egypt) diverged from historical Egyptology — exactly the gap that produces claims like the seed text's. <span class="chip ev-strong">High credibility</span></p>
+          <div class="bib-tags"><span class="kw">Isis</span><span class="kw">Hermeticism</span><span class="kw">sacred sexuality</span></div>
+        </div>
+      </div>
+
+      <div class="col">
+        <p class="count">14 anchor entries · expandable · keyword-tagged for cross-reference. Priority additions for a next pass: Plutarch (Griffiths ed.), Faulkner's Coffin Texts &amp; Book of the Dead, Karen King on the Gospel of Mary, and a Kashmir-Śaivism primary (Abhinavagupta / Vijñāna-bhairava).</p>
+      </div>
+
+      <footer class="foot">
+        <p><strong>Method &amp; honesty note.</strong> This is a breadth-first first pass. Well-supported entries rest on primary texts and mainstream scholarship; contested and modern-invention verdicts reflect current academic consensus, not hostility to the material. Channeled and speculative content is preserved and labeled, never deleted — its evidentiary status is simply stated. Any track can be taken to depth on request.</p>
+        <p><code>compiled 2026-07-09 · live-sourced · 7 tracks · seed: Kenyon &amp; Sion (2002)</code></p>
+      </footer>
+    </section>
+
+  </div>
+</div>
